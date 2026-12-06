@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Результат проверки уникальности текста — ПлагиаТек" />
+    <title>Результат проверки — ПлагиаТек</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <!-- Навбар -->
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo" aria-label="Главная">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+          <span>ПлагиаТек</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="check.html">Проверить</a></li>
+          <li><a href="pricing.html">Тарифы</a></li>
+          <li><a href="about.html">О нас</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button class="nav-mobile-btn" aria-label="Открыть меню" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <a href="index.html" class="btn btn-ghost">Войти</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Страница результата -->
+    <section class="result-page">
+      <div class="container">
+        <div class="result-header">
+          <h1>Отчёт о уникальности текста</h1>
+          <div class="report-badge" id="report-badge">
+            <span>Отчёт сформирован</span>
+            <time id="report-time"></time>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <!-- Карточка с оценкой -->
+          <div class="score-card fade-in">
+            <div class="score-circle">
+              <svg viewBox="0 0 200 200">
+                <circle class="bg-circle" cx="100" cy="100" r="75" stroke-linecap="round" />
+                <circle id="progress-circle" class="progress-circle" cx="100" cy="100" r="75" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="score-value">
+              <div class="percent" id="uniqueness-percent">0<span>%</span></div>
+            </div>
+            <div class="score-label" id="uniqueness-label">Уникальность</div>
+            <div class="score-meta">
+              <div>
+                <span>Всего символов:</span>
+                <span id="meta-chars">0</span>
+              </div>
+              <div>
+                <span>Совпадений найдено:</span>
+                <span id="meta-sources">0</span>
+              </div>
+              <div>
+                <span>Статус:</span>
+                <span id="meta-status" style="color:var(--success); font-weight:600;">Проверено</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Источники -->
+          <div class="sources-card fade-in" style="animation-delay:0.1s;">
+            <h3>Найденные источники</h3>
+            <div id="sources-list">
+              <!-- Заполняется JS -->
+            </div>
+          </div>
+
+          <!-- Текст с подсветкой -->
+          <div class="text-card fade-in" style="animation-delay:0.2s;">
+            <h3>Анализируемый текст с выделением заимствований</h3>
+            <div id="highlighted-text" class="highlighted-text">
+              <!-- Заполняется JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="download-btn" class="btn btn-success">Скачать отчёт (.txt)</button>
+          <button id="recheck-btn" class="btn btn-outline">Проверить заново</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html" class="logo" aria-label="Главная">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+              <span>ПлагиаТек</span>
+            </a>
+            <p>Современный инструмент для проверки уникальности текстов.</p>
+          </div>
+          <div class="footer-col">
+            <h4>Продукт</h4>
+            <ul>
+              <li><a href="check.html">Проверить текст</a></li>
+              <li><a href="pricing.html">Тарифы</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Компания</h4>
+            <ul>
+              <li><a href="about.html">О нас</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Юридическое</h4>
+            <ul>
+              <li><a href="#">Политика конфиденциальности</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p class="disclaimer">
+            Демонстрационный проект. Создан в учебных целях. Не является реальным сервисом проверки уникальности.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+      // === Логика страницы результата ===
+
+      (function () {
+        const TEXT_KEY = "plagiatek_text";
+        const DATE_KEY = "plagiatek_checked_at";
+
+        const storedText = localStorage.getItem(TEXT_KEY) || "";
+        const checkedAt = localStorage.getItem(DATE_KEY);
+
+        // Генерируем уникальность 70-80%
+        const uniqueness = Math.floor(Math.random() * 11) + 70; // 70-80
+        const plagiarism = 100 - uniqueness;
+
+        // Элементы DOM
+        const uniquenessEl = document.getElementById("uniqueness-percent");
+        const progressCircle = document.getElementById("progress-circle");
+        const labelEl = document.getElementById("uniqueness-label");
+        const metaChars = document.getElementById("meta-chars");
+        const metaSources = document.getElementById("meta-sources");
+        const reportTime = document.getElementById("report-time");
+        const sourcesList = document.getElementById("sources-list");
+        const highlightedText = document.getElementById("highlighted-text");
+        const downloadBtn = document.getElementById("download-btn");
+        const recheckBtn = document.getElementById("recheck-btn");
+
+        // Дата отчёта
+        if (reportTime && checkedAt) {
+          const d = new Date(checkedAt);
+          reportTime.textContent = d.toLocaleString("ru-RU", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        }
+
+        // Анимация круговой диаграммы
+        const radius = 75;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (uniqueness / 100) * circumference;
+
+        if (progressCircle) {
+          progressCircle.style.strokeDasharray = circumference;
+          progressCircle.style.strokeDashoffset = circumference;
+          // Запуск анимации после небольшой паузы
+          setTimeout(() => {
+            progressCircle.style.strokeDashoffset = offset;
+          }, 100);
+        }
+
+        // Отображаем процент
+        if (uniquenessEl) {
+          uniquenessEl.textContent = uniqueness;
+        }
+
+        // Цвет метки в зависимости от результата
+        if (labelEl) {
+          if (uniqueness >= 80) {
+            labelEl.textContent = "Высокая уникальность";
+            labelEl.style.color = "var(--success)";
+          } else if (uniqueness >= 60) {
+            labelEl.textContent = "Средняя уникальность";
+            labelEl.style.color = "var(--warning)";
+          } else {
+            labelEl.textContent = "Низкая уникальность";
+            labelEl.style.color = "var(--danger)";
+          }
+        }
+
+        // Символы
+        if (metaChars && storedText) {
+          metaChars.textContent = storedText.length.toLocaleString();
+        }
+
+        // Генерируем источники (2-4 шт.), сумма примерно = plagiarism
+        const fakeDomains = [
+          "example-science.ru",
+          "studopedia.net",
+          "academic-help.org",
+          "referat-online.ru",
+          "student-baza.com",
+          "e-education.ru",
+          "course-work.net",
+          "thesis-library.ru",
+          "essay-pro.org",
+          "research-base.net",
+        ];
+
+        function generateSources(totalPercent) {
+          const count = 2 + Math.floor(Math.random() * 3); // 2-4
+          const sources = [];
+          let remaining = totalPercent;
+
+          for (let i = 0; i < count; i++) {
+            if (i === count - 1) {
+              sources.push(Math.max(1, Math.round(remaining)));
+            } else {
+              const max = Math.max(1, Math.floor(remaining / (count - i)));
+              const val = Math.floor(Math.random() * max) + 1;
+              sources.push(val);
+              remaining -= val;
+            }
+          }
+
+          // Перемешиваем домены
+          const shuffled = [...fakeDomains].sort(() => 0.5 - Math.random());
+          return sources.map((pct, idx) => ({
+            domain: shuffled[idx % shuffled.length],
+            percent: pct,
+          }));
+        }
+
+        const sources = generateSources(plagiarism);
+
+        if (metaSources) {
+          metaSources.textContent = sources.length;
+        }
+
+        if (sourcesList) {
+          sourcesList.innerHTML = sources
+            .map(
+              (s, i) => `
+              <div class="source-item">
+                <div style="display:flex; align-items:center; gap:12px; width:100%;">
+                  <span class="source-domain">${i + 1}. ${s.domain}</span>
+                  <span class="source-percent">${s.percent}%</span>
+                </div>
+                <div class="source-bar" style="margin-top:4px; width:100%;">
+                  <div class="source-bar-fill" style="width:0%;"></div>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+
+          // Анимация полосок источников
+          setTimeout(() => {
+            document.querySelectorAll(".source-bar-fill").forEach((fill, idx) => {
+              const pct = sources[idx].percent;
+              fill.style.width = (pct / plagiarism) * 100 + "%";
+              fill.style.transition = "width 0.8s ease-out";
+            });
+          }, 100);
+        }
+
+        // Подсветка случайных предложений в тексте
+        if (highlightedText && storedText) {
+          const sentences = storedText
+            .split(/(?<=[.!?])\s+/)
+            .filter((s) => s.trim().length > 0);
+
+          // Выбираем случайные предложения для подсветки (примерно plagiarism% от количества)
+          const highlightCount = Math.max(1, Math.ceil((sentences.length * plagiarism) / 100));
+          const indices = new Set();
+          while (indices.size < highlightCount && indices.size < sentences.length) {
+            indices.add(Math.floor(Math.random() * sentences.length));
+          }
+
+          const html = sentences
+            .map((s, idx) => {
+              if (indices.has(idx)) {
+                return `<span class="plagiarized">${s.trim()}</span>`;
+              }
+              return s.trim();
+            })
+            .join(" ");
+
+          highlightedText.innerHTML = html;
+        }
+
+        // Скачать отчёт
+        if (downloadBtn) {
+          downloadBtn.addEventListener("click", () => {
+            const now = new Date();
+            const dateStr = now.toLocaleString("ru-RU");
+            const lines = [
+              "ПлагиаТек — Отчёт о проверке уникальности",
+              "================================",
+              "Дата формирования: " + dateStr,
+              "Уникальность текста: " + uniqueness + "%",
+              "Процент заимствований: " + plagiarism + "%",
+              "Количество символов: " + (storedText ? storedText.length : 0).toLocaleString(),
+              "",
+              "Найденные источники:",
+            ];
+
+            sources.forEach((s, i) => {
+              lines.push(`  ${i + 1}. ${s.domain} — ${s.percent}%`);
+            });
+
+            lines.push("");
+            lines.push("Анализируемый текст:");
+            lines.push("----------------------------");
+            lines.push(storedText || "(текст не найден)");
+            lines.push("");
+            lines.push("Дисклеймер: Демонстрационный проект. Создан в учебных целях.");
+
+            const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `plagiatek_otchet_${now.toISOString().slice(0, 16).replace(/:/g, "-")}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          });
+        }
+
+        // Проверить заново
+        if (recheckBtn) {
+          recheckBtn.addEventListener("click", () => {
+            localStorage.removeItem(TEXT_KEY);
+            localStorage.removeItem(DATE_KEY);
+            window.location.href = "check.html";
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

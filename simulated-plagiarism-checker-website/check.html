@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Проверьте уникальность текста онлайн с помощью ПлагиаТек" />
+    <title>Проверка текста — ПлагиаТек</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <!-- Навбар -->
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo" aria-label="Главная">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+          <span>ПлагиаТек</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="check.html" style="color:var(--primary); font-weight:600;">Проверить</a></li>
+          <li><a href="pricing.html">Тарифы</a></li>
+          <li><a href="about.html">О нас</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button class="nav-mobile-btn" aria-label="Открыть меню" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <a href="index.html" class="btn btn-ghost">Войти</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Страница проверки -->
+    <section class="check-page">
+      <div class="container">
+        <div class="check-main">
+          <h1>Проверка уникальности</h1>
+          <p class="subtitle">Вставьте текст или загрузите файл. Мы определим процент оригинальности и покажем posibles источники совпадений.</p>
+
+          <div class="textarea-group">
+            <label for="check-textarea">Текст для проверки</label>
+            <textarea id="check-textarea" class="check-input" placeholder="Вставьте сюда текст объёмом не менее 50 символов…"></textarea>
+          </div>
+
+          <div class="counter">
+            <span id="char-count">0</span> символов · <span id="word-count">0</span> слов
+          </div>
+
+          <div class="file-upload">
+            <label for="file-input">Или загрузить файл (.txt)</label>
+            <input type="file" id="file-input" class="file-input" accept=".txt" />
+          </div>
+
+          <button id="check-btn" class="btn btn-primary btn-check">Проверить уникальность</button>
+
+          <div class="progress-wrapper">
+            <div class="progress-header">
+              <span>Идёт анализ текста</span>
+              <span class="progress-text">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="check-hint">
+            <span style="color:var(--warning); font-weight:600;">⚠</span>
+            Демонстрационный режим: результат генерируется имитацией, реальный анализ не выполняется.
+          </div>
+        </div>
+
+        <aside class="check-sidebar">
+          <div class="info-box">
+            <strong>Как это работает:</strong>
+            <ol style="margin-top:10px; padding-left:20px; font-size:14px; color:var(--gray-600); line-height:1.7;">
+              <li>Вставьте текст или загрузите .txt файл</li>
+              <li>Нажмите кнопку «Проверить уникальность»</td>
+              <li>Дождитесь завершения анализа (имитация)</li>
+              <li>Получите отчёт с процентом уникальности</li>
+            </ol>
+          </div>
+
+          <div class="info-box" style="background:var(--gray-50); border-color:var(--gray-200); color:var(--gray-700);">
+            <strong style="color:var(--gray-800);">Поддерживаемые форматы:</strong>
+            <ul style="margin-top:8px; padding-left:20px; font-size:14px; color:var(--gray-600);">
+              <li>.txt — полная поддержка через FileReader</li>
+              <li>.docx — указан в интерфейсе, реально обрабатывается только .txt</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html" class="logo" aria-label="Главная">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+              <span>ПлагиаТек</span>
+            </a>
+            <p>Современный инструмент для проверки уникальности текстов.</p>
+          </div>
+          <div class="footer-col">
+            <h4>Продукт</h4>
+            <ul>
+              <li><a href="check.html">Проверить текст</a></li>
+              <li><a href="pricing.html">Тарифы</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Компания</h4>
+            <ul>
+              <li><a href="about.html">О нас</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Юридическое</h4>
+            <ul>
+              <li><a href="#">Политика конфиденциальности</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p class="disclaimer">
+            Демонстрационный проект. Создан в учебных целях. Не является реальным сервисом проверки уникальности.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/check.js"></script>
+  </body>
+</html>
