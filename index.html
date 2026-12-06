@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ПлагиаТек — учебный демо-проект сервиса проверки уникальности текста">
+  <title>ПлагиаТек — Проверка уникальности текста</title>
+  <style>
+    /* ===================== БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС ===================== */
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --green: #10b981;
+      --red: #ef4444;
+      --gray: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 10px 30px rgba(15, 23, 42, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+    /* ===================== НАВБАР ===================== */
+    .navbar {
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--dark);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 6px; list-style: none; }
+    .nav-link {
+      background: none;
+      border: none;
+      font: inherit;
+      font-weight: 500;
+      color: var(--gray);
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-link:hover { background: #eff6ff; color: var(--blue); }
+    .nav-link.active { background: var(--blue); color: #fff; }
+
+    /* ===================== КНОПКИ ===================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s, color 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
+    .btn-primary:hover { background: var(--blue-dark); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45); }
+    .btn-outline { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #059669; }
+    .btn-lg { padding: 16px 36px; font-size: 1.1rem; }
+
+    /* ===================== СЕКЦИИ ===================== */
+    .section { display: none; padding: 50px 0 70px; animation: fadeIn 0.4s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-title { font-size: 2.2rem; font-weight: 800; text-align: center; margin-bottom: 10px; }
+    .section-subtitle { text-align: center; color: var(--gray); font-size: 1.1rem; margin-bottom: 40px; }
+
+    /* ===================== HERO ===================== */
+    .hero { text-align: center; padding: 20px 0 40px; }
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--dark), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p { font-size: 1.2rem; color: var(--gray); margin-bottom: 32px; }
+
+    /* ===================== ПОЛЕ ВВОДА ===================== */
+    .text-card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 16px;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--dark);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--light);
+    }
+    textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); background: #fff; }
+    .counter { display: flex; gap: 20px; font-size: 0.9rem; color: var(--gray); margin: 10px 0 18px; }
+    .counter b { color: var(--dark); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero .actions { justify-content: center; }
+    .file-input { display: none; }
+    .file-name { font-size: 0.9rem; color: var(--gray); }
+
+    /* ===================== КАРТОЧКИ ===================== */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px 24px;
+      text-align: center;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+    .card-icon {
+      font-size: 2.4rem;
+      width: 72px; height: 72px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      background: #eff6ff;
+      border-radius: 50%;
+    }
+    .card h3 { font-size: 1.25rem; margin-bottom: 8px; }
+    .card p { color: var(--gray); }
+    .features { margin-top: 60px; }
+
+    /* ===================== СТАТИСТИКА ===================== */
+    .stats {
+      margin-top: 60px;
+      background: linear-gradient(135deg, var(--dark), #334155);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 44px 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-num { font-size: 2.6rem; font-weight: 800; color: #60a5fa; line-height: 1.1; }
+    .stat-num.green { color: var(--green); }
+    .stat-label { color: #cbd5e1; margin-top: 6px; }
+
+    /* ===================== ПРОГРЕСС-БАР ===================== */
+    .progress-wrap { display: none; margin-top: 24px; }
+    .progress-wrap.visible { display: block; }
+    .progress-info { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
+    .progress-info .percent { color: var(--blue); }
+    .progress-bar { height: 14px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), #60a5fa, var(--blue));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+
+    /* ===================== РЕЗУЛЬТАТ ===================== */
+    #resultBox {
+      display: none;
+      max-width: 860px;
+      margin: 30px auto 0;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      animation: fadeIn 0.5s ease;
+    }
+    #resultBox.visible { display: block; }
+    .report-date {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .result-grid { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
+    .chart-wrap { text-align: center; }
+    .chart { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+    .chart svg { transform: rotate(-90deg); }
+    .chart-bg { fill: none; stroke: #fee2e2; stroke-width: 16; }
+    .chart-fg {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 16;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.2s ease-out;
+    }
+    .chart-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .chart-text .big { font-size: 2.6rem; font-weight: 800; color: var(--green); line-height: 1; }
+    .chart-text .small { font-size: 0.85rem; color: var(--gray); }
+    .result-values { margin-top: 16px; font-weight: 600; }
+    .result-values .uniq { color: var(--green); }
+    .result-values .borrow { color: var(--red); }
+    .sources h3 { margin-bottom: 14px; }
+    .source-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .source-item:hover { border-color: var(--blue); background: #f8fbff; }
+    .source-domain { font-weight: 600; color: var(--blue); word-break: break-all; }
+    .source-bar { flex: 1; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; max-width: 160px; }
+    .source-bar div { height: 100%; background: var(--red); border-radius: 999px; }
+    .source-percent { font-weight: 700; color: var(--red); min-width: 48px; text-align: right; }
+    .result-actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    /* ===================== ТАРИФЫ ===================== */
+    .price-card { position: relative; display: flex; flex-direction: column; padding: 36px 28px; }
+    .price-card.popular { border: 3px solid var(--blue); transform: scale(1.04); }
+    .price-card.popular:hover { transform: scale(1.04) translateY(-6px); }
+    .badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--blue); color: #fff;
+      font-size: 0.8rem; font-weight: 700;
+      padding: 4px 16px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .price { font-size: 2.4rem; font-weight: 800; margin: 12px 0 4px; color: var(--dark); }
+    .price small { font-size: 1rem; color: var(--gray); font-weight: 500; }
+    .price-limit { color: var(--blue); font-weight: 600; margin-bottom: 18px; }
+    .price-features { list-style: none; text-align: left; margin-bottom: 26px; flex: 1; }
+    .price-features li { padding: 7px 0; border-bottom: 1px dashed var(--border); color: var(--gray); }
+    .price-features li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+
+    /* ===================== О НАС ===================== */
+    .about-text {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px;
+      max-width: 860px;
+      margin: 0 auto 50px;
+    }
+    .about-text p { margin-bottom: 14px; color: #334155; font-size: 1.05rem; }
+    .about-text p:last-child { margin-bottom: 0; }
+    .subheading { font-size: 1.7rem; font-weight: 800; text-align: center; margin-bottom: 26px; }
+    .avatar {
+      font-size: 3rem;
+      width: 96px; height: 96px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dbeafe, #d1fae5);
+    }
+    .role { color: var(--blue); font-weight: 600; font-size: 0.95rem; }
+
+    /* ===================== ФУТЕР ===================== */
+    .footer { background: var(--dark); color: #cbd5e1; padding: 50px 0 24px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+    .footer .logo { color: #fff; margin-bottom: 10px; display: inline-block; }
+    .footer .logo span { color: #60a5fa; }
+    .footer h4 { color: #fff; margin-bottom: 12px; }
+    .footer ul { list-style: none; }
+    .footer li { margin-bottom: 8px; }
+    .footer a { color: #cbd5e1; text-decoration: none; cursor: pointer; transition: color 0.2s; }
+    .footer a:hover { color: #fff; }
+    .disclaimer {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .copyright { text-align: center; font-size: 0.9rem; color: #94a3b8; border-top: 1px solid #334155; padding-top: 20px; }
+
+    /* ===================== АДАПТИВНОСТЬ ===================== */
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .navbar { position: static; }
+      .navbar .container { flex-direction: column; height: auto; padding-top: 14px; padding-bottom: 14px; }
+      .nav-links { flex-direction: column; width: 100%; text-align: center; }
+      .nav-link { width: 100%; }
+      .navbar .btn { width: 100%; }
+      .hero h1 { font-size: 2.1rem; }
+      .section-title { font-size: 1.8rem; }
+      .grid-3, .stats { grid-template-columns: 1fr; }
+      .price-card.popular { transform: none; }
+      .price-card.popular:hover { transform: translateY(-6px); }
+      .footer-grid { grid-template-columns: 1fr; }
+      .actions .btn { width: 100%; }
+      .source-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== НАВИГАЦИЯ ===================== -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo" onclick="showSection('home')">🛡️ Плагиа<span>Тек</span></div>
+      <ul class="nav-links">
+        <li><button class="nav-link active" data-section="home" onclick="showSection('home')">Главная</button></li>
+        <li><button class="nav-link" data-section="check" onclick="showSection('check')">Проверить</button></li>
+        <li><button class="nav-link" data-section="pricing" onclick="showSection('pricing')">Тарифы</button></li>
+        <li><button class="nav-link" data-section="about" onclick="showSection('about')">О нас</button></li>
+      </ul>
+      <button class="btn btn-primary" onclick="alert('Демо-режим')">Войти</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ===================== РАЗДЕЛ 1: ГЛАВНАЯ ===================== -->
+    <section id="home" class="section active">
+      <div class="container">
+        <div class="hero">
+          <h1>Проверка уникальности текста онлайн</h1>
+          <p>Быстро, точно, конфиденциально. Более 500 000 проверок в день.</p>
+
+          <div class="text-card">
+            <textarea id="heroText" placeholder="Вставьте сюда текст для проверки уникальности..."></textarea>
+            <div class="counter">
+              <span>Символов: <b id="heroChars">0</b></span>
+              <span>Слов: <b id="heroWords">0</b></span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary btn-lg" onclick="goToCheck()">🔍 Проверить уникальность</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Карточки преимуществ -->
+        <div class="features">
+          <h2 class="section-title">Почему выбирают ПлагиаТек</h2>
+          <p class="section-subtitle">Современные алгоритмы анализа текста</p>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-icon">🔍</div>
+              <h3>Высокая точность</h3>
+              <p>Алгоритмы распознают перефразирование, синонимы и замену символов.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon">📊</div>
+              <h3>Анализ источников</h3>
+              <p>Показываем, откуда заимствован текст и какой процент совпадений.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon">⚡</div>
+              <h3>Отчёт за секунды</h3>
+              <p>Подробный отчёт формируется мгновенно и доступен для скачивания.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats">
+          <div>
+            <div class="stat-num">500 000+</div>
+            <div class="stat-label">проверок в день</div>
+          </div>
+          <div>
+            <div class="stat-num green">99.2%</div>
+            <div class="stat-label">точность</div>
+          </div>
+          <div>
+            <div class="stat-num">2 сек</div>
+            <div class="stat-label">среднее время</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== РАЗДЕЛ 2: ПРОВЕРИТЬ ===================== -->
+    <section id="check" class="section">
+      <div class="container">
+        <h2 class="section-title">Проверка текста</h2>
+        <p class="section-subtitle">Вставьте текст или загрузите .txt файл</p>
+
+        <div class="text-card">
+          <textarea id="checkText" placeholder="Вставьте текст для проверки..."></textarea>
+          <div class="counter">
+            <span>Символов: <b id="checkChars">0</b></span>
+            <span>Слов: <b id="checkWords">0</b></span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="checkBtn" onclick="startCheck()">✅ Проверить</button>
+            <label class="btn btn-outline" for="fileInput">📁 Загрузить .txt файл</label>
+            <input type="file" id="fileInput" class="file-input" accept=".txt,text/plain">
+            <span class="file-name" id="fileName"></span>
+          </div>
+
+          <!-- Прогресс-бар -->
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-info">
+              <span id="progressText">Анализ текста...</span>
+              <span class="percent" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+        </div>
+
+        <!-- ===================== РАЗДЕЛ 2.5: РЕЗУЛЬТАТ ===================== -->
+        <div id="resultBox">
+          <div class="report-date" id="reportDate">Отчёт сформирован: —</div>
+          <div class="result-grid">
+            <div class="chart-wrap">
+              <div class="chart">
+                <svg width="200" height="200" viewBox="0 0 200 200">
+                  <circle class="chart-bg" cx="100" cy="100" r="85"></circle>
+                  <circle class="chart-fg" id="chartCircle" cx="100" cy="100" r="85"></circle>
+                </svg>
+                <div class="chart-text">
+                  <span class="big" id="chartPercent">0%</span>
+                  <span class="small">уникальность</span>
+                </div>
+              </div>
+              <div class="result-values">
+                <div class="uniq">Уникальность: <span id="uniqValue">0</span>%</div>
+                <div class="borrow">Заимствования: <span id="borrowValue">0</span>%</div>
+              </div>
+            </div>
+            <div class="sources">
+              <h3>Найденные источники</h3>
+              <div id="sourcesList"></div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-green" onclick="downloadReport()">⬇️ Скачать отчёт</button>
+            <button class="btn btn-outline" onclick="resetCheck()">🔄 Проверить заново</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== РАЗДЕЛ 3: ТАРИФЫ ===================== -->
+    <section id="pricing" class="section">
+      <div class="container">
+        <h2 class="section-title">Тарифы</h2>
+        <p class="section-subtitle">Выберите подходящий план для своих задач</p>
+        <div class="grid-3">
+          <div class="card price-card">
+            <h3>Базовый</h3>
+            <div class="price">0 ₽</div>
+            <div class="price-limit">до 5 000 символов</div>
+            <ul class="price-features">
+              <li>3 проверки в день</li>
+              <li>Базовый отчёт</li>
+              <li>Поиск по открытым источникам</li>
+            </ul>
+            <button class="btn btn-outline" onclick="choosePlan()">Выбрать</button>
+          </div>
+          <div class="card price-card popular">
+            <span class="badge">⭐ Популярный</span>
+            <h3>Стандарт</h3>
+            <div class="price">299 ₽<small>/мес</small></div>
+            <div class="price-limit">до 50 000 символов</div>
+            <ul class="price-features">
+              <li>Безлимит проверок</li>
+              <li>Подробный отчёт с источниками</li>
+              <li>Загрузка файлов</li>
+              <li>История проверок</li>
+            </ul>
+            <button class="btn btn-primary" onclick="choosePlan()">Выбрать</button>
+          </div>
+          <div class="card price-card">
+            <h3>Профи</h3>
+            <div class="price">999 ₽<small>/мес</small></div>
+            <div class="price-limit">безлимит символов</div>
+            <ul class="price-features">
+              <li>Всё из тарифа «Стандарт»</li>
+              <li>Поиск по научным базам</li>
+              <li>API-доступ</li>
+              <li>Приоритетная поддержка</li>
+            </ul>
+            <button class="btn btn-outline" onclick="choosePlan()">Выбрать</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== РАЗДЕЛ 4: О НАС ===================== -->
+    <section id="about" class="section">
+      <div class="container">
+        <h2 class="section-title">О нас</h2>
+        <p class="section-subtitle">Делаем тексты честнее с 2019 года</p>
+
+        <div class="about-text">
+          <p><b>ПлагиаТек</b> — команда инженеров, лингвистов и исследователей, объединённых общей миссией: делать тексты честнее. Мы убеждены, что уважение к авторскому труду — основа образования, науки и журналистики.</p>
+          <p>Наши алгоритмы анализируют структуру текста, выявляют перефразирование и смысловые совпадения, помогая студентам, преподавателям и редакторам объективно оценивать оригинальность материалов. Мы постоянно совершенствуем технологии и расширяем базу источников.</p>
+          <p>Конфиденциальность — наш принцип: загруженные тексты не публикуются и не передаются третьим лицам. Мы работаем ради того, чтобы честный труд всегда был заметен и ценился по достоинству.</p>
+        </div>
+
+        <h3 class="subheading">Команда</h3>
+        <div class="grid-3">
+          <div class="card">
+            <div class="avatar">👨‍💼</div>
+            <h3>Алексей Воронцов</h3>
+            <p class="role">Генеральный директор</p>
+          </div>
+          <div class="card">
+            <div class="avatar">👩‍💻</div>
+            <h3>Мария Соколова</h3>
+            <p class="role">Ведущий разработчик</p>
+          </div>
+          <div class="card">
+            <div class="avatar">👨‍🔬</div>
+            <h3>Дмитрий Лебедев</h3>
+            <p class="role">Руководитель исследований</p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div>
+            <div class="stat-num">2019</div>
+            <div class="stat-label">Работаем с 2019 года</div>
+          </div>
+          <div>
+            <div class="stat-num green">1 200 000+</div>
+            <div class="stat-label">пользователей</div>
+          </div>
+          <div>
+            <div class="stat-num">150+</div>
+            <div class="stat-label">вузов-партнёров</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ФУТЕР ===================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="logo" onclick="showSection('home')">🛡️ Плагиа<span>Тек</span></div>
+          <p>Онлайн-сервис проверки уникальности текста.</p>
+        </div>
+        <div>
+          <h4>Сервис</h4>
+          <ul>
+            <li><a onclick="showSection('check')">Проверить текст</a></li>
+            <li><a onclick="showSection('pricing')">Тарифы</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Компания</h4>
+          <ul>
+            <li><a onclick="showSection('about')">О нас</a></li>
+            <li><a onclick="showSection('about')">Команда</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Помощь</h4>
+          <ul>
+            <li><a onclick="alert('Демо-режим')">FAQ</a></li>
+            <li><a onclick="alert('Демо-режим')">Поддержка</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="disclaimer">
+        ⚠️ Демонстрационный проект. Создан в учебных целях. Не является реальным сервисом проверки уникальности. Проценты генерируются случайно.
+      </div>
+      <div class="copyright">© 2024 ПлагиаТек</div>
+    </div>
+  </footer>
+
+  <script>
+    // ===================== ГЛОБАЛЬНЫЕ ДАННЫЕ =====================
+    // Последний результат проверки (используется для скачивания отчёта)
+    let lastResult = null;
+    // Флаг, чтобы нельзя было запустить две проверки одновременно
+    let isChecking = false;
+
+    // Длина окружности SVG-круга (r = 85)
+    const CIRCLE_RADIUS = 85;
+    const CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
+
+    // Список фейковых доменов-источников
+    const FAKE_DOMAINS = [
+      'studopedia.net', 'cyberleninka.ru', 'nsportal.ru', 'infourok.ru',
+      'referat.ru', 'studfile.net', 'multiurok.ru', 'elibrary.ru'
+    ];
+
+    // ===================== ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ =====================
+    function showSection(id) {
+      // Скрываем все разделы и показываем нужный
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+
+      // Подсвечиваем активную ссылку в навбаре
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.section === id);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===================== СЧЁТЧИКИ СИМВОЛОВ И СЛОВ =====================
+    function countWords(text) {
+      const trimmed = text.trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+
+    // Привязываем счётчик к textarea
+    function bindCounter(textareaId, charsId, wordsId) {
+      const ta = document.getElementById(textareaId);
+      const update = () => {
+        document.getElementById(charsId).textContent = ta.value.length.toLocaleString('ru-RU');
+        document.getElementById(wordsId).textContent = countWords(ta.value).toLocaleString('ru-RU');
+      };
+      ta.addEventListener('input', update);
+      return update;
+    }
+
+    const updateHeroCounter = bindCounter('heroText', 'heroChars', 'heroWords');
+    const updateCheckCounter = bindCounter('checkText', 'checkChars', 'checkWords');
+
+    // ===================== ПЕРЕХОД С ГЛАВНОЙ НА ПРОВЕРКУ =====================
+    function goToCheck() {
+      const heroText = document.getElementById('heroText').value;
+      if (!heroText.trim()) {
+        alert('Пожалуйста, вставьте текст для проверки.');
+        return;
+      }
+      // Передаём текст в раздел «Проверить»
+      document.getElementById('checkText').value = heroText;
+      updateCheckCounter();
+      resetCheck();
+      showSection('check');
+      // Сразу запускаем проверку
+      setTimeout(startCheck, 400);
+    }
+
+    // ===================== ЗАГРУЗКА .TXT ФАЙЛА =====================
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        document.getElementById('checkText').value = ev.target.result;
+        document.getElementById('fileName').textContent = '📄 ' + file.name;
+        updateCheckCounter();
+      };
+      reader.onerror = function () {
+        alert('Не удалось прочитать файл.');
+      };
+      reader.readAsText(file, 'UTF-8');
+      // Сбрасываем значение, чтобы можно было загрузить тот же файл повторно
+      e.target.value = '';
+    });
+
+    // ===================== ЗАПУСК ПРОВЕРКИ =====================
+    function startCheck() {
+      if (isChecking) return;
+      const text = document.getElementById('checkText').value;
+      if (!text.trim()) {
+        alert('Пожалуйста, введите текст или загрузите файл.');
+        return;
+      }
+
+      isChecking = true;
+      document.getElementById('checkBtn').disabled = true;
+      document.getElementById('resultBox').classList.remove('visible');
+
+      const wrap = document.getElementById('progressWrap');
+      const fill = document.getElementById('progressFill');
+      const percentEl = document.getElementById('progressPercent');
+      const textEl = document.getElementById('progressText');
+
+      wrap.classList.add('visible');
+      let progress = 0;
+
+      // 100 шагов по 25 мс ≈ 2.5 секунды
+      const timer = setInterval(() => {
+        progress++;
+        fill.style.width = progress + '%';
+        percentEl.textContent = progress + '%';
+
+        // Меняем текст статуса в зависимости от этапа
+        if (progress < 35) textEl.textContent = 'Анализ текста...';
+        else if (progress < 75) textEl.textContent = 'Поиск источников...';
+        else textEl.textContent = 'Формирование отчёта...';
+
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            wrap.classList.remove('visible');
+            fill.style.width = '0%';
+            showResult(text);
+            isChecking = false;
+            document.getElementById('checkBtn').disabled = false;
+          }, 300);
+        }
+      }, 25);
+    }
+
+    // ===================== ГЕНЕРАЦИЯ ИСТОЧНИКОВ =====================
+    // Делит процент заимствований между 2–4 случайными доменами
+    function generateSources(borrowPercent) {
+      const count = Math.floor(Math.random() * 3) + 2; // 2..4
+      const domains = [...FAKE_DOMAINS].sort(() => Math.random() - 0.5).slice(0, count);
+
+      // Случайные веса, затем нормируем к borrowPercent
+      const weights = domains.map(() => Math.random() + 0.3);
+      const sum = weights.reduce((a, b) => a + b, 0);
+      let values = weights.map(w => Math.max(1, Math.round(w / sum * borrowPercent)));
+
+      // Корректируем погрешность округления, чтобы сумма = borrowPercent
+      const diff = borrowPercent - values.reduce((a, b) => a + b, 0);
+      const maxIdx = values.indexOf(Math.max(...values));
+      values[maxIdx] += diff;
+
+      return domains
+        .map((domain, i) => ({ domain, percent: values[i] }))
+        .sort((a, b) => b.percent - a.percent);
+    }
+
+    // ===================== ОТОБРАЖЕНИЕ РЕЗУЛЬТАТА =====================
+    function showResult(text) {
+      // Уникальность всегда случайная 70–80%
+      const uniqueness = Math.floor(Math.random() * 11) + 70;
+      const borrow = 100 - uniqueness;
+      const sources = generateSources(borrow);
+      const date = new Date();
+
+      lastResult = { uniqueness, borrow, sources, date, chars: text.length, words: countWords(text) };
+
+      // Дата формирования отчёта
+      document.getElementById('reportDate').textContent =
+        'Отчёт сформирован: ' + date.toLocaleString('ru-RU');
+
+      // Значения
+      document.getElementById('uniqValue').textContent = uniqueness;
+      document.getElementById('borrowValue').textContent = borrow;
+      document.getElementById('chartPercent').textContent = uniqueness + '%';
+
+      // Список источников
+      const list = document.getElementById('sourcesList');
+      list.innerHTML = '';
+      sources.forEach(src => {
+        const item = document.createElement('div');
+        item.className = 'source-item';
+        item.innerHTML =
+          '<span class="source-domain">🌐 ' + src.domain + '</span>' +
+          '<div class="source-bar"><div style="width:' + Math.min(100, src.percent * 4) + '%"></div></div>' +
+          '<span class="source-percent">' + src.percent + '%</span>';
+        list.appendChild(item);
+      });
+
+      // Показываем блок результата
+      const box = document.getElementById('resultBox');
+      box.classList.add('visible');
+
+      // Отрисовка SVG-круга через stroke-dasharray / stroke-dashoffset
+      const circle = document.getElementById('chartCircle');
+      circle.style.transition = 'none';
+      circle.style.strokeDasharray = CIRCUMFERENCE;
+      circle.style.strokeDashoffset = CIRCUMFERENCE;
+      // Принудительный reflow, чтобы анимация сработала
+      circle.getBoundingClientRect();
+      circle.style.transition = '';
+      requestAnimationFrame(() => {
+        circle.style.strokeDashoffset = CIRCUMFERENCE * (1 - uniqueness / 100);
+      });
+
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ===================== СКАЧИВАНИЕ ОТЧЁТА =====================
+    function downloadReport() {
+      if (!lastResult) {
+        alert('Сначала выполните проверку.');
+        return;
+      }
+      const r = lastResult;
+      const lines = [
+        '========================================',
+        '        ОТЧЁТ О ПРОВЕРКЕ — ПлагиаТек',
+        '========================================',
+        '',
+        'Дата: ' + r.date.toLocaleString('ru-RU'),
+        'Символов: ' + r.chars,
+        'Слов: ' + r.words,
+        '',
+        'Уникальность: ' + r.uniqueness + '%',
+        'Заимствования: ' + r.borrow + '%',
+        '',
+        'Найденные источники:'
+      ];
+      r.sources.forEach((s, i) => lines.push('  ' + (i + 1) + '. ' + s.domain + ' — ' + s.percent + '%'));
+      lines.push(
+        '',
+        '----------------------------------------',
+        '⚠️ Демонстрационный проект. Создан в учебных целях.',
+        'Не является реальным сервисом проверки уникальности.',
+        'Проценты генерируются случайно.',
+        '© 2024 ПлагиаТек'
+      );
+
+      // Создаём Blob и скачиваем через временную ссылку
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'report.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ===================== СБРОС РЕЗУЛЬТАТА =====================
+    function resetCheck() {
+      document.getElementById('resultBox').classList.remove('visible');
+      lastResult = null;
+      const circle = document.getElementById('chartCircle');
+      circle.style.strokeDasharray = CIRCUMFERENCE;
+      circle.style.strokeDashoffset = CIRCUMFERENCE;
+      document.getElementById('checkText').focus();
+    }
+
+    // ===================== ТАРИФЫ =====================
+    function choosePlan() {
+      alert('Демо-режим. Оплата недоступна.');
+    }
+
+    // Инициализация круга при загрузке
+    resetCheck.call(null);
+    document.getElementById('checkText').blur();
+  </script>
+</body>
+</html>
